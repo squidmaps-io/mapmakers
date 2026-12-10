@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cheat sheet editor</title>
+<link rel="icon" href="/brand/squidmaps-favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #1e7a6c; --ink-600: #18665a; --ink-50: #eef7f5;
+    --bg: #f5f7f6; --panel: #fff; --line: #e4e4e7; --text: #18181b; --muted: #52525b; --faint: #71717a;
+    --warn: #b45309; --warn-bg: #fffbeb; --err: #b91c1c; --err-bg: #fef2f2; --ok: #047857;
+    font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; height: 100dvh; display: flex; flex-direction: column; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .display { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; }
+
+  /* Top bar */
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font: 800 16px 'Nunito', sans-serif; margin: 0; }
+  .tabs { display: flex; gap: 2px; background: #f4f4f5; border-radius: 999px; padding: 3px; }
+  .tabs button { border: 0; background: none; padding: 5px 14px; border-radius: 999px; font-weight: 700; cursor: pointer; color: var(--muted); }
+  .tabs button[aria-selected='true'] { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+  .checked { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .checked input { width: 120px; }
+  .checked input.iso { width: 92px; }
+  .spacer { flex: 1; }
+  #status { font-size: 13px; color: var(--muted); }
+  #status.dirty { color: var(--warn); font-weight: 700; }
+  #status.saved { color: var(--ok); }
+  .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: #a1a1aa; }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn.primary:hover { background: var(--ink-600); }
+  .btn.primary:disabled { opacity: .45; cursor: default; }
+  .btn.danger { color: var(--err); }
+  .btn.small { padding: 3px 10px; font-size: 12px; }
+  a.btn { text-decoration: none; }
+
+  /* Errors */
+  #errors { display: none; background: var(--err-bg); color: var(--err); border-bottom: 1px solid #fecaca; padding: 10px 16px; }
+  #errors.show { display: block; }
+  #errors ul { margin: 4px 0 0; padding-left: 20px; }
+
+  main { flex: 1; min-height: 0; display: flex; }
+  .view { display: none; flex: 1; min-height: 0; }
+  .view.active { display: flex; }
+
+  /* Tool list */
+  aside { width: 300px; flex-shrink: 0; border-right: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  .list-tools { padding: 10px; display: grid; gap: 6px; border-bottom: 1px solid var(--line); }
+  .list-tools .row { display: flex; gap: 6px; }
+  .list-tools input, .list-tools select { flex: 1; min-width: 0; }
+  #list { list-style: none; margin: 0; padding: 4px; overflow: auto; flex: 1; }
+  #list li button { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 8px; border-radius: 8px; cursor: pointer; text-align: left; }
+  #list li button:hover { background: #f4f4f5; }
+  #list li button[aria-current='true'] { background: var(--ink-50); }
+  #list .dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  #list .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  #list .flags { display: flex; gap: 3px; }
+  .flag { font-size: 10px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 5px; background: #f4f4f5; color: var(--faint); }
+  .flag.hidden { background: #fee2e2; color: var(--err); }
+  .flag.changed { background: #fef3c7; color: var(--warn); }
+  .list-foot { padding: 8px 12px; border-top: 1px solid var(--line); color: var(--faint); font-size: 12px; }
+
+  /* Form */
+  .editor { flex: 1; min-width: 0; overflow: auto; padding: 20px 24px 60px; display: grid; grid-template-columns: minmax(380px, 640px) auto; gap: 28px; align-content: start; }
+  .empty-state { color: var(--muted); padding: 40px; }
+  form { display: grid; gap: 14px; }
+  .form-head { display: flex; align-items: center; gap: 10px; }
+  .form-head h2 { margin: 0; font: 900 24px 'Nunito', sans-serif; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 14px; margin: 0; background: var(--panel); display: grid; gap: 12px; }
+  legend { font-weight: 800; padding: 0 6px; font-size: 13px; color: var(--muted); }
+  .field { display: grid; gap: 4px; }
+  .field > span, .label { font-weight: 700; font-size: 13px; }
+  .hint { color: var(--faint); font-size: 12px; }
+  .hint.warn { color: var(--warn); font-weight: 600; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  input[type='text'], input[type='url'], select, textarea { width: 100%; border: 1px solid #d4d4d8; border-radius: 8px; padding: 7px 10px; background: #fff; }
+  textarea { resize: vertical; min-height: 64px; line-height: 1.4; }
+  .inline { display: flex; gap: 6px; align-items: center; }
+  .inline input { flex: 1; }
+  .checks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .checks label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #d4d4d8; border-radius: 999px; padding: 4px 10px; cursor: pointer; background: #fff; font-weight: 600; }
+  .checks label:has(input:checked) { border-color: var(--ink); background: var(--ink-50); color: var(--ink-600); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; }
+  .chips span { background: #f4f4f5; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 600; color: #3f3f46; }
+  .msg { font-size: 12px; }
+
+  /* Card preview (matches the site's card at its narrowest common size) */
+  .preview { position: sticky; top: 0; display: grid; gap: 10px; align-content: start; }
+  .preview .label { color: var(--muted); }
+  .faces { display: flex; gap: 12px; }
+  .face { width: 164px; height: 272px; border-radius: 16px; position: relative; overflow: hidden; }
+  .front { color: #fff; padding: 12px; display: flex; flex-direction: column;
+    background-image: radial-gradient(circle at 85% 110%, rgb(255 255 255 / .14) 0 22%, transparent 22.5% 30%, rgb(255 255 255 / .10) 30.5% 38%, transparent 38.5% 46%, rgb(255 255 255 / .07) 46.5% 54%, transparent 54.5%), radial-gradient(circle at 110% -10%, rgb(0 0 0 / .10) 0 18%, transparent 18.5%); }
+  .front.ours { box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px #fcd34d; }
+  .front .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .logo { width: 40px; height: 40px; border-radius: 8px; background: #fff; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; font: 900 16px 'Nunito', sans-serif; }
+  .logo img { width: 24px; height: 24px; object-fit: contain; }
+  .badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .badge { border-radius: 999px; padding: 3px 6px; font-size: 10px; line-height: 1; font-weight: 700; white-space: nowrap; }
+  .front h3 { margin: auto 0 0; font: 800 18px/1.15 'Nunito', sans-serif; letter-spacing: -.01em; }
+  .front .cat { margin-top: 2px; font-size: 11px; font-weight: 600; color: rgb(255 255 255 / .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .back { background: #fff; border: 1px solid var(--line); padding: 12px; font-size: 12px; display: flex; flex-direction: column; box-shadow: 0 2px 6px rgb(0 0 0 / .06); }
+  .back > * { flex-shrink: 0; }
+  .back .n { font: 800 14px/1.2 'Nunito', sans-serif; }
+  .back .b { margin: 4px 0 0; line-height: 1.375; color: #3f3f46; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .back .m { margin: 6px 0 0; line-height: 1.375; color: #52525b; }
+  .back .m strong { color: #27272a; }
+  .back .pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .back .pills span { border-radius: 999px; padding: 3px 6px; font-size: 10px; line-height: 1; font-weight: 600; background: #f4f4f5; color: #3f3f46; }
+  .back .pills .v-unlimited { background: #d1fae5; color: #064e3b; font-weight: 700; }
+  .back .pills .v-limited { background: #fef3c7; color: #78350f; font-weight: 700; }
+  .back .link { margin-top: auto; padding-top: 6px; font-weight: 700; }
+  .fit { font-size: 12px; font-weight: 700; }
+  .fit.bad { color: var(--err); }
+  .fit.good { color: var(--ok); }
+
+  /* Categories */
+  .cats { flex: 1; overflow: auto; padding: 20px 24px 60px; }
+  .cats table { border-collapse: separate; border-spacing: 0; width: 100%; max-width: 1100px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .cats th, .cats td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .cats th { font-size: 12px; color: var(--muted); background: #fafafa; }
+  .cats tr:last-child td { border-bottom: 0; }
+  .cats input[type='color'] { width: 40px; height: 32px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 2px; background: #fff; }
+  .swatch { display: inline-block; padding: 4px 10px; border-radius: 8px; color: #fff; font-weight: 800; font-size: 12px; }
+  .contrast { font-size: 12px; font-weight: 700; }
+  .contrast.bad { color: var(--err); }
+  .contrast.good { color: var(--ok); }
+  .cats .actions { margin-top: 12px; display: flex; gap: 8px; }
+  .help { max-width: 1100px; color: var(--muted); margin: 0 0 12px; }
+
+  @media (max-width: 900px) {
+    aside { width: 220px; }
+    .editor { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cheat sheet editor</h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="tools">Tools</button>
+    <button role="tab" aria-selected="false" data-tab="categories">Categories</button>
+  </div>
+  <label class="checked" title="Shown as “Updated …” on the site, and used as the sitemap date">
+    Prices checked
+    <input type="text" id="checked-label" placeholder="December 2026" />
+    <input type="text" id="checked-iso" class="iso" placeholder="2026-12" />
+  </label>
+  <span class="spacer"></span>
+  <span id="status">Loading…</span>
+  <a class="btn" id="preview-link" href="http://localhost:4321/" target="_blank" rel="noopener" title="Needs npm run dev">Open site ↗</a>
+  <button class="btn primary" id="save" disabled title="⌘S / Ctrl+S">Save</button>
+</header>
+<div id="errors" role="alert"></div>
+
+<main>
+  <!-- Tools -->
+  <section class="view active" id="view-tools">
+    <aside>
+      <div class="list-tools">
+        <input type="search" id="search" placeholder="Search tools" aria-label="Search tools" />
+        <div class="row">
+          <select id="filter-cat" aria-label="Filter by category"><option value="">All categories</option></select>
+          <select id="filter-gap" aria-label="Show tools missing data">
+            <option value="">Everything</option>
+            <option value="free">Free tier unknown</option>
+            <option value="renderer">Map library unknown</option>
+            <option value="views">View limits unknown</option>
+            <option value="logo">No icon</option>
+            <option value="hidden">Hidden (no URL)</option>
+          </select>
+        </div>
+        <button class="btn" id="add">+ New tool</button>
+      </div>
+      <ul id="list"></ul>
+      <div class="list-foot" id="list-foot"></div>
+    </aside>
+    <div class="editor" id="editor"><p class="empty-state">Pick a tool on the left, or add a new one.</p></div>
+  </section>
+
+  <!-- Categories -->
+  <section class="view" id="view-categories">
+    <div class="cats">
+      <p class="help">Each category has a color for its cards. White text has to be readable on it: aim for a contrast ratio of at least 4.5. A category can only be deleted when no tools use it.</p>
+      <table>
+        <thead><tr><th>Color</th><th>Name</th><th>Description (used in the Markdown version)</th><th>Id</th><th>Tools</th><th></th></tr></thead>
+        <tbody id="cat-rows"></tbody>
+      </table>
+      <div class="actions"><button class="btn" id="add-cat">+ New category</button></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const FREE = [
+  ['', 'Not listed'],
+  ['free', 'Completely free (no paid plans)'],
+  ['freemium', 'Free plan, plus paid plans'],
+  ['trial', 'Free trial only'],
+  ['none', 'Paid only, no trial'],
+];
+const FREE_BADGES = { free: '100% free', freemium: 'Free plan', trial: 'Free trial', none: 'Paid only' };
+const BADGE_STYLE = {
+  free: 'background:#fff;color:#18181b',
+  freemium: 'background:rgb(255 255 255 / .9);color:#18181b',
+  trial: 'border:1px solid rgb(255 255 255 / .8);color:#fff',
+  none: 'background:rgb(0 0 0 / .25);color:rgb(255 255 255 / .9)',
+};
+const VIEWS = [['', 'Unknown'], ['unlimited', 'No view limits'], ['limited', 'View limits']];
+const VIEW_LABELS = { unlimited: 'No view limits', limited: 'View limits' };
+const RENDERERS = ['Google Maps', 'Mapbox', 'MapLibre', 'Leaflet', 'OpenLayers'];
+
+let data = null;          // working copy
+let saved = '';           // JSON of the last saved state, to detect changes
+let savedTools = new Map(); // id → JSON of each tool when last saved
+let current = null;       // index of the selected tool
+let logoBust = {};        // id → cache-buster after fetching an icon
+const logoExists = {};    // id → true/false, learned from <img> loads
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const slug = (s) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const catOf = (id) => data.categories.find((c) => c.id === id) ?? { name: '(no category)', color: '#71717a' };
+const monogram = (name) => {
+  const w = name.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
+  if (w.length > 1) return (w[0][0] + w[1][0]).toUpperCase();
+  const x = w[0] ?? name ?? '?';
+  return (x[0] ?? '?').toUpperCase() + (x[1] ?? '');
+};
+
+// ---------- Load / save ----------
+async function load() {
+  const res = await fetch('/api/data');
+  data = await res.json();
+  markSaved();
+  fillCategorySelects();
+  $('#checked-label').value = data.checked.label;
+  $('#checked-iso').value = data.checked.iso;
+  renderList();
+  renderCategories();
+  // Pre-check which icons exist, for the "No icon" filter.
+  for (const t of data.tools) probeLogo(t.id);
+}
+
+function markSaved() {
+  saved = JSON.stringify(data);
+  savedTools = new Map(data.tools.map((t) => [t.id, JSON.stringify(t)]));
+  updateStatus();
+}
+
+function isDirty() { return JSON.stringify(data) !== saved; }
+
+function updateStatus(text) {
+  const st = $('#status');
+  const dirty = isDirty();
+  st.className = text ? 'saved' : dirty ? 'dirty' : '';
+  st.textContent = text ?? (dirty ? 'Unsaved changes' : 'All changes saved');
+  $('#save').disabled = !dirty;
+}
+
+async function save() {
+  if (!isDirty()) return;
+  const res = await fetch('/api/data', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+  const body = await res.json();
+  const box = $('#errors');
+  if (!res.ok) {
+    box.innerHTML = `<strong>Not saved. Fix these first:</strong><ul>${(body.errors ?? [body.error]).map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`;
+    box.classList.add('show');
+    return;
+  }
+  box.classList.remove('show');
+  // Reload what the server wrote (it trims fields and drops empty ones).
+  const keep = current !== null ? data.tools[current]?.id : null;
+  data = await (await fetch('/api/data')).json();
+  current = keep ? data.tools.findIndex((t) => t.id === keep) : null;
+  if (current === -1) current = null;
+  markSaved();
+  updateStatus(`Saved at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`);
+  renderList();
+  renderCategories();
+  if (current !== null) renderEditor();
+}
+
+function changed() {
+  updateStatus();
+  renderList();
+}
+
+// ---------- Tool list ----------
+function fillCategorySelects() {
+  const sel = $('#filter-cat');
+  const v = sel.value;
+  sel.innerHTML = '<option value="">All categories</option>' + data.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  sel.value = v;
+}
+
+function probeLogo(id) {
+  const img = new Image();
+  img.onload = () => { logoExists[id] = true; };
+  img.onerror = () => { logoExists[id] = false; if ($('#filter-gap').value === 'logo') renderList(); };
+  img.src = `/logos/${id}.png?${logoBust[id] ?? ''}`;
+}
+
+function gaps(t) {
+  return {
+    free: !t.free, renderer: !t.renderer?.length, views: !t.views,
+    logo: !t.ours && logoExists[t.id] === false, hidden: !t.url,
+  };
+}
+
+function renderList() {
+  const q = $('#search').value.toLowerCase().trim();
+  const cat = $('#filter-cat').value;
+  const gap = $('#filter-gap').value;
+  const rows = data.tools
+    .map((t, i) => ({ t, i }))
+    .filter(({ t }) => (!cat || t.category === cat) && (!gap || gaps(t)[gap]) && (!q || [t.name, t.id, t.url, t.blurb, ...(t.tags ?? [])].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => a.t.name.localeCompare(b.t.name));
+  $('#list').innerHTML = rows
+    .map(({ t, i }) => {
+      const g = gaps(t);
+      const isNew = !savedTools.has(t.id);
+      const isChanged = !isNew && savedTools.get(t.id) !== JSON.stringify(t);
+      return `<li><button type="button" data-i="${i}" aria-current="${i === current}">
+        <span class="dot" style="background:${esc(catOf(t.category).color)}"></span>
+        <span class="name">${esc(t.name || '(new tool)')}</span>
+        <span class="flags">
+          ${isNew ? '<span class="flag changed">new</span>' : isChanged ? '<span class="flag changed">edited</span>' : ''}
+          ${g.hidden ? '<span class="flag hidden" title="No URL: hidden on the site">hidden</span>' : ''}
+          ${g.free ? '<span class="flag" title="Free tier unknown">free?</span>' : ''}
+          ${g.renderer ? '<span class="flag" title="Map library unknown">lib?</span>' : ''}
+        </span>
+      </button></li>`;
+    })
+    .join('');
+  const shown = data.tools.filter((t) => t.url).length;
+  $('#list-foot').textContent = `${rows.length} of ${data.tools.length} tools · ${shown} on the site`;
+}
+
+$('#list').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-i]');
+  if (!b) return;
+  current = Number(b.dataset.i);
+  renderList();
+  renderEditor();
+});
+for (const id of ['search', 'filter-cat', 'filter-gap']) $('#' + id).addEventListener('input', renderList);
+
+$('#add').addEventListener('click', () => {
+  const cat = $('#filter-cat').value || data.categories[0].id;
+  data.tools.push({ id: '', name: '', url: null, category: cat, blurb: '' });
+  current = data.tools.length - 1;
+  $('#search').value = '';
+  $('#filter-gap').value = '';
+  changed();
+  renderEditor();
+  $('#f-name').focus();
+});
+
+// ---------- Tool form ----------
+function renderEditor() {
+  const t = data.tools[current];
+  if (!t) { $('#editor').innerHTML = '<p class="empty-state">Pick a tool on the left, or add a new one.</p>'; return; }
+  const idLocked = savedTools.has(t.id);
+  $('#editor').innerHTML = `
+    <form id="form" autocomplete="off">
+      <div class="form-head">
+        <h2 class="display" id="f-title">${esc(t.name || 'New tool')}</h2>
+        <button type="button" class="btn small" id="f-dup">Duplicate</button>
+        <button type="button" class="btn small danger" id="f-del">Delete</button>
+      </div>
+
+      <fieldset>
+        <legend>Basics</legend>
+        <div class="two">
+          <label class="field"><span>Name</span><input type="text" id="f-name" value="${esc(t.name)}" required /></label>
+          <label class="field"><span>Category</span>
+            <select id="f-category">${data.categories.map((c) => `<option value="${esc(c.id)}" ${c.id === t.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+          </label>
+        </div>
+        <label class="field"><span>Website</span>
+          <span class="inline"><input type="url" id="f-url" value="${esc(t.url ?? '')}" placeholder="https://…" />
+          ${t.url ? `<a class="btn small" href="${esc(t.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}</span>
+          <span class="hint">Leave empty to keep the tool in the data but hide it on the site.</span>
+        </label>
+        <label class="field"><span>Description</span>
+          <textarea id="f-blurb" rows="3">${esc(t.blurb)}</textarea>
+          <span class="hint" id="blurb-count"></span>
+        </label>
+        <label class="field"><span>Id</span>
+          <input type="text" id="f-id" value="${esc(t.id)}" ${idLocked ? 'readonly' : ''} pattern="[a-z0-9-]+" />
+          <span class="hint">${idLocked ? 'Fixed once saved (it names the icon file).' : 'Filled in from the name. Lowercase letters, numbers and dashes.'}</span>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pricing</legend>
+        <div class="two">
+          <label class="field"><span>Free tier</span>
+            <select id="f-free">${FREE.map(([v, l]) => `<option value="${v}" ${(t.free ?? '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          </label>
+          <label class="field"><span>Free tier detail</span><input type="text" id="f-freeNote" value="${esc(t.freeNote ?? '')}" placeholder="e.g. 3 maps, 20 pins each" /></label>
+        </div>
+        <div class="two">
+          <label class="field"><span>Lowest paid price</span><input type="text" id="f-paid" value="${esc(t.paid ?? '')}" placeholder="e.g. $9/mo billed yearly" /></label>
+          <label class="field"><span>Map views</span>
+            <select id="f-views">${VIEWS.map(([v, l]) => `<option value="${v}" ${(t.views ?? '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          </label>
+        </div>
+        <span class="hint">Only fill these in from the tool's own site. Leave a field empty rather than guess.</span>
+      </fieldset>
+
+      <fieldset>
+        <legend>Details</legend>
+        <div class="field"><span class="label">Built on (map library)</span>
+          <div class="checks">${RENDERERS.map((r) => `<label><input type="checkbox" name="renderer" value="${r}" ${t.renderer?.includes(r) ? 'checked' : ''}/> ${r}</label>`).join('')}</div>
+          <span class="hint">Only what you've seen on a live map. <code>scripts/detect-renderers.mjs</code> can check.</span>
+        </div>
+        <label class="field"><span>Feature pills</span>
+          <input type="text" id="f-tags" value="${esc((t.tags ?? []).join(', '))}" placeholder="Embed, CSV import, API" />
+          <span class="hint">Comma-separated. Cards show the first one or two, after the view-limit pill.</span>
+          <div class="chips" id="tag-chips"></div>
+        </label>
+        <label class="inline" style="gap:8px"><input type="checkbox" id="f-ours" ${t.ours ? 'checked' : ''}/> <span><strong>Made by us</strong> <span class="hint">(gold ring and badge; squidmaps only)</span></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Icon</legend>
+        <div class="inline">
+          <span class="logo" id="icon-big" style="width:48px;height:48px"></span>
+          <button type="button" class="btn small" id="f-logo">Fetch icon from website</button>
+          <span class="msg hint" id="logo-msg"></span>
+        </div>
+        <span class="hint">Saved straight to <code>public/logos/${esc(t.id || 'id')}.png</code>. Without one, the card shows a monogram.</span>
+      </fieldset>
+    </form>
+
+    <div class="preview">
+      <span class="label">Card preview</span>
+      <div class="faces"><div class="face front" id="pv-front"></div><div class="face back" id="pv-back"></div></div>
+      <span class="fit" id="pv-fit"></span>
+    </div>`;
+
+  const f = $('#form');
+  f.addEventListener('input', onInput);
+  f.addEventListener('change', onInput);
+  f.addEventListener('submit', (e) => e.preventDefault());
+  $('#f-del').addEventListener('click', () => {
+    if (!confirm(`Delete ${t.name || 'this tool'}? It's removed when you save.`)) return;
+    data.tools.splice(current, 1);
+    current = null;
+    changed();
+    renderEditor();
+  });
+  $('#f-dup').addEventListener('click', () => {
+    const copy = structuredClone(t);
+    copy.id = '';
+    copy.name = `${t.name} copy`;
+    delete copy.ours;
+    data.tools.push(copy);
+    current = data.tools.length - 1;
+    changed();
+    renderEditor();
+  });
+  $('#f-logo').addEventListener('click', fetchIcon);
+  refreshDerived();
+}
+
+function onInput(e) {
+  const t = data.tools[current];
+  const v = (id) => $('#' + id).value;
+  const opt = (k, val) => { if (val) t[k] = val; else delete t[k]; };
+  const idLocked = savedTools.has(t.id);
+  const nameBefore = t.name;
+  t.name = v('f-name');
+  // New tools get an id from the name until you edit the id yourself.
+  if (!idLocked && e.target.id === 'f-name' && (!t.id || t.id === slug(nameBefore))) $('#f-id').value = slug(t.name);
+  if (!idLocked) t.id = v('f-id');
+  t.category = v('f-category');
+  t.url = v('f-url').trim() || null;
+  t.blurb = v('f-blurb');
+  opt('free', v('f-free'));
+  opt('freeNote', v('f-freeNote'));
+  opt('paid', v('f-paid'));
+  opt('views', v('f-views'));
+  const renderer = [...document.querySelectorAll('input[name=renderer]:checked')].map((i) => i.value);
+  opt('renderer', renderer.length ? renderer : null);
+  const tags = v('f-tags').split(',').map((s) => s.trim()).filter(Boolean);
+  opt('tags', tags.length ? tags : null);
+  opt('ours', $('#f-ours').checked || null);
+  $('#f-title').textContent = t.name || 'New tool';
+  changed();
+  refreshDerived();
+}
+
+function logoHtml(t, c, size = 24) {
+  if (t.ours) return `<img src="/brand/squidmaps-mascot.png" alt="" style="width:auto;height:${size + 2}px" />`;
+  const src = `/logos/${esc(t.id)}.png?${logoBust[t.id] ?? ''}`;
+  return `<img src="${src}" alt="" style="width:${size}px;height:${size}px" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:${esc(JSON.stringify(monogram(t.name || '?')))},style:'color:${c.color}'}))" />`;
+}
+
+function refreshDerived() {
+  const t = data.tools[current];
+  const c = catOf(t.category);
+  // Description length
+  const n = t.blurb.length;
+  const bc = $('#blurb-count');
+  bc.textContent = `${n} characters${n > 150 ? ' · long: the card shows about 4 lines, and the rest is cut off' : ''}`;
+  bc.className = 'hint' + (n > 150 ? ' warn' : '');
+  // Tag chips
+  $('#tag-chips').innerHTML = (t.tags ?? []).map((x) => `<span>${esc(x)}</span>`).join('');
+  $('#icon-big').innerHTML = logoHtml(t, c, 32);
+
+  // Front
+  $('#pv-front').className = 'face front' + (t.ours ? ' ours' : '');
+  $('#pv-front').style.backgroundColor = c.color;
+  $('#pv-front').innerHTML = `
+    <div class="top">
+      <span class="logo">${logoHtml(t, c)}</span>
+      <span class="badges">
+        ${t.ours ? '<span class="badge" style="background:#fcd34d;color:#451a03">Made by us</span>' : ''}
+        ${t.free ? `<span class="badge" style="${BADGE_STYLE[t.free]}">${FREE_BADGES[t.free]}</span>` : ''}
+      </span>
+    </div>
+    <h3>${esc(t.name || 'Name')}</h3>
+    <div class="cat">${esc(c.name)}</div>`;
+
+  // Back
+  const pills = [
+    ...(t.views ? [`<span class="v-${t.views}">${VIEW_LABELS[t.views]}</span>`] : []),
+    ...(t.tags ?? []).slice(0, t.views ? 1 : 2).map((x) => `<span>${esc(x)}</span>`),
+  ];
+  $('#pv-back').style.borderTop = `5px solid ${c.color}`;
+  $('#pv-back').innerHTML = `
+    <div class="n">${esc(t.name || 'Name')}</div>
+    <p class="b">${esc(t.blurb || 'Description')}</p>
+    <p class="m">
+      ${t.free ? `<strong>${FREE_BADGES[t.free]}</strong>${t.freeNote ? ` · ${esc(t.freeNote)}` : ''}` : '<span style="color:#71717a">Free tier not listed</span>'}
+      ${t.paid ? `<br>Paid: ${esc(t.paid)}` : ''}
+      ${t.renderer?.length ? `<br>Built on <strong>${esc(t.renderer.join(' or '))}</strong>` : ''}
+    </p>
+    ${pills.length ? `<div class="pills">${pills.join('')}</div>` : ''}
+    <div class="link" style="color:${c.color}">${t.ours ? 'Try squidmaps' : esc(host(t.url) || 'website')} ↗</div>`;
+
+  // Does the back fit? (Same size as the narrowest card on the site.)
+  requestAnimationFrame(() => {
+    const b = $('#pv-back');
+    if (!b) return;
+    const fit = $('#pv-fit');
+    const over = b.scrollHeight - b.clientHeight;
+    fit.className = 'fit ' + (over > 1 ? 'bad' : 'good');
+    fit.textContent = over > 1 ? `The back is ${over}px too tall: shorten the description, free tier detail or price.` : 'The back fits.';
+  });
+}
+
+async function fetchIcon() {
+  const t = data.tools[current];
+  const msg = $('#logo-msg');
+  if (!t.id) { msg.textContent = 'Give the tool an id first.'; return; }
+  msg.textContent = 'Fetching…';
+  const res = await fetch(`/api/logo/${encodeURIComponent(t.id)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: t.url }) });
+  const body = await res.json();
+  msg.textContent = body.message;
+  logoBust[t.id] = Date.now();
+  probeLogo(t.id);
+  refreshDerived();
+}
+
+// ---------- Categories ----------
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const contrastWithWhite = (hex) => 1.05 / (luminance(hex) + 0.05);
+
+function renderCategories() {
+  $('#cat-rows').innerHTML = data.categories
+    .map((c, i) => {
+      const n = data.tools.filter((t) => t.category === c.id).length;
+      const ratio = /^#[0-9a-f]{6}$/i.test(c.color) ? contrastWithWhite(c.color) : 0;
+      const locked = JSON.parse(saved).categories.some((x) => x.id === c.id);
+      return `<tr data-i="${i}">
+        <td><span class="inline"><input type="color" data-k="color" value="${esc(c.color)}" /> <span class="swatch" style="background:${esc(c.color)}">Aa</span>
+          <span class="contrast ${ratio >= 4.5 ? 'good' : 'bad'}" title="Contrast with white text">${ratio.toFixed(1)}</span></span></td>
+        <td><input type="text" data-k="name" value="${esc(c.name)}" /></td>
+        <td><input type="text" data-k="blurb" value="${esc(c.blurb)}" /></td>
+        <td><input type="text" data-k="id" value="${esc(c.id)}" ${locked ? 'readonly title="Fixed once saved"' : ''} style="width:120px" /></td>
+        <td>${n}</td>
+        <td><button type="button" class="btn small danger" data-del ${n ? 'disabled title="Move its tools to another category first"' : ''}>Delete</button></td>
+      </tr>`;
+    })
+    .join('');
+}
+
+$('#cat-rows').addEventListener('input', (e) => {
+  const row = e.target.closest('tr');
+  const c = data.categories[Number(row.dataset.i)];
+  const k = e.target.dataset.k;
+  if (!k) return;
+  c[k] = e.target.value;
+  if (k === 'color') {
+    row.querySelector('.swatch').style.background = c.color;
+    const r = contrastWithWhite(c.color);
+    const el = row.querySelector('.contrast');
+    el.textContent = r.toFixed(1);
+    el.className = 'contrast ' + (r >= 4.5 ? 'good' : 'bad');
+  }
+  fillCategorySelects();
+  changed();
+});
+$('#cat-rows').addEventListener('click', (e) => {
+  if (!e.target.matches('[data-del]') || e.target.disabled) return;
+  const i = Number(e.target.closest('tr').dataset.i);
+  data.categories.splice(i, 1);
+  fillCategorySelects();
+  renderCategories();
+  changed();
+});
+$('#add-cat').addEventListener('click', () => {
+  data.categories.push({ id: '', name: '', blurb: '', color: '#3a4556' });
+  renderCategories();
+  changed();
+  $('#cat-rows tr:last-child input[data-k=name]').focus();
+});
+
+// ---------- Global ----------
+for (const b of document.querySelectorAll('[data-tab]'))
+  b.addEventListener('click', () => {
+    for (const x of document.querySelectorAll('[data-tab]')) x.setAttribute('aria-selected', String(x === b));
+    $('#view-tools').classList.toggle('active', b.dataset.tab === 'tools');
+    $('#view-categories').classList.toggle('active', b.dataset.tab === 'categories');
+    if (b.dataset.tab === 'tools' && current !== null) renderEditor();
+  });
+$('#checked-label').addEventListener('input', (e) => { data.checked.label = e.target.value; changed(); });
+$('#checked-iso').addEventListener('input', (e) => { data.checked.iso = e.target.value; changed(); });
+$('#save').addEventListener('click', save);
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); save(); }
+});
+window.addEventListener('beforeunload', (e) => { if (isDirty()) e.preventDefault(); });
+
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,572 @@
+{
+  "checked": {
+    "iso": "2026-12",
+    "label": "December 2026"
+  },
+  "categories": [
+    {
+      "id": "makers",
+      "name": "Interactive map makers",
+      "blurb": "Draw or import places, style them, then share a link or embed the map.",
+      "color": "#1e7a6c"
+    },
+    {
+      "id": "draw",
+      "name": "Draw & annotate",
+      "blurb": "Quick markup on a map, often with no account needed.",
+      "color": "#a14a0a"
+    },
+    {
+      "id": "community",
+      "name": "Community & destination",
+      "blurb": "Maps for towns, districts, parks and the groups that promote them.",
+      "color": "#b0185a"
+    },
+    {
+      "id": "gis",
+      "name": "GIS in the browser",
+      "blurb": "Bring GIS data formats, analyze and publish, without desktop software.",
+      "color": "#3a4556"
+    },
+    {
+      "id": "ai",
+      "name": "AI map makers",
+      "blurb": "Describe a map in words and get one back.",
+      "color": "#8a2296"
+    },
+    {
+      "id": "business",
+      "name": "Business & data mapping",
+      "blurb": "Geospatial data visualization and map apps for data teams.",
+      "color": "#2f6b2a"
+    },
+    {
+      "id": "static",
+      "name": "News, media & print",
+      "blurb": "Maps for newsrooms, newsletters and print: data maps, locators and images.",
+      "color": "#b42318"
+    }
+  ],
+  "tools": [
+    {
+      "id": "squidmaps",
+      "name": "squidmaps",
+      "url": "https://squidmaps.io/?utm_source=mapbuilder-cheatsheet",
+      "category": "makers",
+      "blurb": "Draw or import places, routes and areas, style them with custom basemaps, then share or embed.",
+      "free": "freemium",
+      "paid": "$8/mo yearly, from Jan 2027",
+      "tags": [
+        "Embed",
+        "CSV & GeoJSON",
+        "AI-ready",
+        "Custom basemaps",
+        "Share link"
+      ],
+      "views": "unlimited",
+      "renderer": [
+        "MapLibre"
+      ],
+      "ours": true
+    },
+    {
+      "id": "tasmap",
+      "name": "Tasmap",
+      "url": "https://tasmap.app",
+      "category": "makers",
+      "blurb": "Bills itself as the “Canva for Maps”: design interactive embeds and standalone map apps.",
+      "paid": "$25/mo",
+      "tags": [
+        "Embed",
+        "Map apps"
+      ],
+      "renderer": [
+        "MapLibre"
+      ]
+    },
+    {
+      "id": "felt",
+      "name": "Felt",
+      "url": "https://felt.com",
+      "category": "makers",
+      "blurb": "Collaborative, good-looking maps in the browser, grown into a full GIS platform for organizations.",
+      "free": "freemium",
+      "freeNote": "No data upload or embeds",
+      "paid": "$199/mo billed yearly",
+      "tags": [
+        "Collaboration",
+        "GIS formats",
+        "Embed"
+      ]
+    },
+    {
+      "id": "atlist",
+      "name": "Atlist",
+      "url": "https://www.atlist.com",
+      "category": "makers",
+      "blurb": "Custom-branded maps for business websites: store locations, venues and points of interest.",
+      "free": "freemium",
+      "freeNote": "Sharing and embeds are paid",
+      "paid": "$15/mo, 1,000 views included",
+      "tags": [
+        "Embed"
+      ],
+      "views": "limited",
+      "renderer": [
+        "Google Maps"
+      ]
+    },
+    {
+      "id": "mapme",
+      "name": "Mapme",
+      "url": "https://mapme.com",
+      "category": "makers",
+      "blurb": "No-code interactive maps and map stories for marketing and communications teams.",
+      "free": "trial",
+      "freeNote": "14-day trial",
+      "paid": "$30/mo billed yearly",
+      "tags": [
+        "Embed",
+        "Story maps"
+      ]
+    },
+    {
+      "id": "maphub-net",
+      "name": "MapHub",
+      "url": "https://maphub.net",
+      "category": "makers",
+      "blurb": "Points, lines, polygons and labels with GeoJSON, KML and CSV import, embeds, an API and real-time collaboration.",
+      "free": "freemium",
+      "freeNote": "Public maps, up to 100 items",
+      "paid": "$9/mo billed yearly",
+      "tags": [
+        "Embed",
+        "API",
+        "Collaboration",
+        "GIS formats"
+      ],
+      "renderer": [
+        "Mapbox"
+      ]
+    },
+    {
+      "id": "umap",
+      "name": "uMap",
+      "url": "https://umap.openstreetmap.fr/en/",
+      "category": "makers",
+      "blurb": "Free, open-source map maker built on OpenStreetMap, popular with civic and hobbyist mappers.",
+      "free": "free",
+      "tags": [
+        "Open source",
+        "Embed",
+        "GIS formats"
+      ],
+      "renderer": [
+        "OpenLayers"
+      ]
+    },
+    {
+      "id": "google-my-maps",
+      "name": "Google My Maps",
+      "url": "https://www.google.com/maps/about/mymaps/",
+      "category": "makers",
+      "blurb": "Pins, lines and layers on a Google basemap, with KML import and export. Opens in the Google Maps app.",
+      "free": "free",
+      "freeNote": "With a Google account",
+      "tags": [
+        "Embed",
+        "KML"
+      ],
+      "renderer": [
+        "Google Maps"
+      ]
+    },
+    {
+      "id": "scribble-maps",
+      "name": "Scribble Maps",
+      "url": "https://www.scribblemaps.com",
+      "category": "makers",
+      "blurb": "Draw shapes, routes and labels on a map and share the result. Popular in classrooms.",
+      "free": "freemium",
+      "paid": "$14/mo billed yearly",
+      "tags": [
+        "Share link",
+        "Education"
+      ],
+      "renderer": [
+        "MapLibre"
+      ]
+    },
+    {
+      "id": "drawpoint",
+      "name": "Drawpoint",
+      "url": "https://www.drawpoint.io",
+      "category": "makers",
+      "blurb": "No-code editor for interactive maps to embed, geared toward business websites. Formerly Mapply.",
+      "tags": [
+        "Embed"
+      ],
+      "renderer": [
+        "Leaflet"
+      ]
+    },
+    {
+      "id": "localthings",
+      "name": "localthings",
+      "url": "https://localthings.app",
+      "category": "makers",
+      "blurb": "Branded maps of places or data, such as figures per municipality, for events, businesses, associations and local governments.",
+      "free": "freemium",
+      "freeNote": "Free to start; custom domains on Premium",
+      "tags": [
+        "Embed",
+        "Data maps"
+      ],
+      "renderer": [
+        "MapLibre"
+      ]
+    },
+    {
+      "id": "mapbow",
+      "name": "mapbow",
+      "url": "https://mapbow.com",
+      "category": "makers",
+      "blurb": "Maps of places and boundaries for 199 countries, for realtors, sales teams, travelers and teachers.",
+      "free": "freemium",
+      "freeNote": "3 maps, 2 data layers each",
+      "paid": "$8.25/mo billed yearly",
+      "tags": [
+        "Embed",
+        "Share link",
+        "Boundaries"
+      ],
+      "renderer": [
+        "MapLibre"
+      ]
+    },
+    {
+      "id": "mapji",
+      "name": "Mapji",
+      "url": "https://mapji.com",
+      "category": "makers",
+      "blurb": "No-code builder for store locators, heatmaps and story maps, embedded with an iframe.",
+      "free": "freemium",
+      "freeNote": "No card needed",
+      "tags": [
+        "Embed",
+        "Heatmaps",
+        "Story maps"
+      ]
+    },
+    {
+      "id": "makememap",
+      "name": "MakeMeMap",
+      "url": "https://makememap.com",
+      "category": "makers",
+      "blurb": "Pins, routes and location data for events, stores and travel guides. Embeds in websites and Notion.",
+      "free": "freemium",
+      "freeNote": "2 maps, 50 pins each, 100 visitors/mo",
+      "paid": "About €10/mo",
+      "tags": [
+        "Embed",
+        "Routes"
+      ],
+      "views": "limited",
+      "renderer": [
+        "MapLibre"
+      ]
+    },
+    {
+      "id": "map-builder",
+      "name": "Map Builder",
+      "url": "https://mapbuilder.app",
+      "category": "makers",
+      "blurb": "Restyle a basemap, add photo markers, then publish an embed or export a PNG or SVG.",
+      "free": "freemium",
+      "freeNote": "No account needed to start",
+      "paid": "Credits for high-res exports",
+      "tags": [
+        "Embed",
+        "Image export",
+        "No account"
+      ],
+      "renderer": [
+        "MapLibre"
+      ]
+    },
+    {
+      "id": "carta-maps",
+      "name": "Carta Maps",
+      "url": "https://www.cartamaps.com",
+      "category": "makers",
+      "blurb": "Custom maps for businesses, events and campuses that embed in WordPress, Squarespace and Shopify.",
+      "free": "trial",
+      "freeNote": "7 days; free Basic for schools, nonprofits",
+      "paid": "$9/mo billed yearly",
+      "tags": [
+        "Embed",
+        "Campus maps"
+      ],
+      "renderer": [
+        "Mapbox"
+      ]
+    },
+    {
+      "id": "mapsmaker",
+      "name": "MapsMaker",
+      "url": "https://www.mapsmaker.io",
+      "category": "makers",
+      "blurb": "Store locators, service-area maps, event guides and directories, with CSV upload.",
+      "free": "freemium",
+      "freeNote": "1 static map, 10 markers",
+      "paid": "$15/mo, with interactive embeds",
+      "tags": [
+        "Store locator",
+        "CSV import"
+      ],
+      "renderer": [
+        "Leaflet"
+      ]
+    },
+    {
+      "id": "draw-on-a-map",
+      "name": "Draw on a Map",
+      "url": "https://drawonamap.com",
+      "category": "draw",
+      "blurb": "Draw routes and mark locations with no account, then share a link or an iframe embed.",
+      "free": "free",
+      "tags": [
+        "No account",
+        "Share link",
+        "Embed"
+      ],
+      "renderer": [
+        "OpenLayers"
+      ]
+    },
+    {
+      "id": "mapcursor",
+      "name": "Mapcursor",
+      "url": "https://mapcursor.com",
+      "category": "draw",
+      "blurb": "Quick drawing and annotation on a map, with share links.",
+      "tags": [
+        "Share link"
+      ],
+      "renderer": [
+        "MapLibre"
+      ]
+    },
+    {
+      "id": "mapotic",
+      "name": "Mapotic",
+      "url": "https://www.mapotic.com",
+      "category": "community",
+      "blurb": "Map platform for organizations and communities, including map-based mobile apps.",
+      "tags": [
+        "Community",
+        "Mobile apps"
+      ]
+    },
+    {
+      "id": "proxi",
+      "name": "Proxi",
+      "url": "https://proxi.co",
+      "category": "community",
+      "blurb": "Interactive maps for Main Streets, destination marketing groups and chambers of commerce.",
+      "paid": "$32/mo (Pro)",
+      "tags": [
+        "Destinations",
+        "Embed"
+      ]
+    },
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "url": "https://atlas.co",
+      "category": "gis",
+      "blurb": "GIS in the browser for whole teams: data, analysis and shared maps.",
+      "tags": [
+        "GIS formats",
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "dropmaps",
+      "name": "DropMaps",
+      "url": "https://dropmaps.net",
+      "category": "gis",
+      "blurb": "Drag in shapefiles, KML, CSV, GeoTIFF or PMTiles, then style, edit and share.",
+      "free": "freemium",
+      "tags": [
+        "GIS formats",
+        "Share link"
+      ],
+      "renderer": [
+        "MapLibre"
+      ]
+    },
+    {
+      "id": "mapog",
+      "name": "MAPOG",
+      "url": "https://www.mapog.com",
+      "category": "gis",
+      "blurb": "Web GIS for making and publishing maps.",
+      "tags": [
+        "GIS formats",
+        "Publish"
+      ]
+    },
+    {
+      "id": "gmapgis",
+      "name": "GmapGIS",
+      "url": "https://www.gmapgis.com",
+      "category": "gis",
+      "blurb": "Draw polygons, lines and labels on Google Maps to make thematic maps; save and share them.",
+      "free": "free",
+      "tags": [
+        "Share link",
+        "KML"
+      ],
+      "renderer": [
+        "Google Maps"
+      ]
+    },
+    {
+      "id": "spatial-lab",
+      "name": "Spatial Lab",
+      "url": "https://spatiallab.app",
+      "category": "gis",
+      "blurb": "Web GIS for planners: a library of layers, web and print maps, analysis and community surveys.",
+      "free": "freemium",
+      "freeNote": "“Get started free”",
+      "tags": [
+        "Analysis",
+        "Surveys",
+        "Embed"
+      ],
+      "renderer": [
+        "OpenLayers"
+      ]
+    },
+    {
+      "id": "arcgis-storymaps",
+      "name": "ArcGIS StoryMaps",
+      "url": "https://storymaps.arcgis.com",
+      "category": "gis",
+      "blurb": "Esri's builder for map-based stories, briefings and guided tours: more an app builder than a map maker.",
+      "free": "freemium",
+      "freeNote": "Public account for noncommercial use, with limits",
+      "paid": "ArcGIS Creator license, price on request",
+      "tags": [
+        "Story maps",
+        "Embed"
+      ]
+    },
+    {
+      "id": "bettermaps",
+      "name": "Bettermaps",
+      "url": "https://www.bettermaps.ai",
+      "category": "ai",
+      "blurb": "Turns a text description into an editable map, with tools for historical maps and winemakers. Exports PNG, print PDF or an HTML embed.",
+      "free": "freemium",
+      "freeNote": "No time limit",
+      "paid": "€9/mo",
+      "tags": [
+        "Prompt to map",
+        "Image export",
+        "Embed"
+      ]
+    },
+    {
+      "id": "honeycomb-maps",
+      "name": "Honeycomb Maps",
+      "url": "https://honeycombmaps.com",
+      "category": "business",
+      "blurb": "Geospatial data visualization for data teams.",
+      "tags": [
+        "Data viz"
+      ],
+      "renderer": [
+        "MapLibre"
+      ]
+    },
+    {
+      "id": "cartografo",
+      "name": "Cartógrafo",
+      "url": "https://cartografo.io",
+      "category": "business",
+      "blurb": "Turn spatial data into interactive web maps and no-code geospatial apps by connecting visual nodes, then share them with one link.",
+      "free": "trial",
+      "freeNote": "30-day trial",
+      "paid": "$200/mo billed yearly",
+      "tags": [
+        "No-code apps",
+        "Data hosting"
+      ]
+    },
+    {
+      "id": "datawrapper",
+      "name": "Datawrapper",
+      "url": "https://www.datawrapper.de",
+      "category": "static",
+      "blurb": "Charts, tables and maps for newsrooms: choropleth, symbol and locator maps on over 4,000 basemaps, embedded interactively or exported as images.",
+      "free": "freemium",
+      "freeNote": "With “Created with Datawrapper” credit",
+      "paid": "$21 per user/mo",
+      "tags": [
+        "Choropleths",
+        "Locator maps",
+        "Embed"
+      ]
+    },
+    {
+      "id": "maps4news",
+      "name": "Maps4News",
+      "url": "https://maps4news.com",
+      "category": "static",
+      "blurb": "Branded locator, annotation and interactive web maps for journalists and editors, drawn by hand or from spreadsheets.",
+      "tags": [
+        "Newsrooms",
+        "Locator maps",
+        "Image export"
+      ]
+    },
+    {
+      "id": "mapcreator",
+      "name": "Mapcreator",
+      "url": "https://www.mapcreator.io",
+      "category": "static",
+      "blurb": "Map design for media and marketing teams, from the company behind Maps4News.",
+      "tags": [
+        "Media",
+        "Image export"
+      ]
+    },
+    {
+      "id": "mapmaker-news",
+      "name": "MapMaker.news",
+      "url": "https://mapmaker.news",
+      "category": "static",
+      "blurb": "Fast PNG and JPG maps for journalists and newsrooms.",
+      "tags": [
+        "Newsrooms",
+        "Image export"
+      ],
+      "renderer": [
+        "MapLibre"
+      ]
+    },
+    {
+      "id": "earthling-maps",
+      "name": "Earthling Maps",
+      "url": "https://www.earthlingmaps.com",
+      "category": "static",
+      "blurb": "PNG maps for newsletters, articles and social media.",
+      "tags": [
+        "Newsletters",
+        "Image export"
+      ]
+    }
+  ]
+}

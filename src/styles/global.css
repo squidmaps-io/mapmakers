@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Nunito', ui-rounded, system-ui, sans-serif;
+  /* squidmaps teal */
+  --color-ink-50: #eef7f5;
+  --color-ink-100: #d5ece7;
+  --color-ink-300: #7cc3b6;
+  --color-ink-400: #3fa595;
+  --color-ink-500: #1e7a6c;
+  --color-ink-600: #18665a;
+  --color-ink-700: #13524a;
+}
+
+@layer base {
+  :root { color-scheme: light dark; }
+  html { -webkit-tap-highlight-color: transparent; scroll-padding-top: 12rem; }
+  body { @apply bg-[#f5f7f6] text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100; }
+  :where(a, button, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-ink-500);
+    outline-offset: 2px;
+  }
+}
+
+/* ---- Flip cards ----------------------------------------------------------------------------
+   Hover (or keyboard focus inside, or a tap on touch screens) turns the card over. Both faces are
+   always in the document, so screen readers and search engines get the full text either way. */
+.card { perspective: 1200px; }
+.card-inner {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 1rem;
+}
+.card-back { transform: rotateY(180deg); }
+.card-back > * { flex-shrink: 0; }
+@media (hover: hover) {
+  .card:hover .card-inner { transform: rotateY(180deg); }
+}
+.card:focus-within .card-inner,
+.card[data-flipped] .card-inner { transform: rotateY(180deg); }
+
+/* The face texture: a faint contour pattern so color tiles read as "maps". */
+.card-front {
+  background-image:
+    radial-gradient(circle at 85% 110%, rgb(255 255 255 / 0.14) 0 22%, transparent 22.5% 30%, rgb(255 255 255 / 0.10) 30.5% 38%, transparent 38.5% 46%, rgb(255 255 255 / 0.07) 46.5% 54%, transparent 54.5%),
+    radial-gradient(circle at 110% -10%, rgb(0 0 0 / 0.10) 0 18%, transparent 18.5%);
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Reduced motion: no turning, the back simply fades in. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .card .card-inner { transform: none !important; }
+  .card-back { transform: none; opacity: 0; }
+  .card:focus-within .card-back,
+  .card[data-flipped] .card-back { opacity: 1; }
+  @media (hover: hover) { .card:hover .card-back { opacity: 1; } }
+}

@@ -1,0 +1,149 @@
+{
+  "_about": "Tools considered and left off the cheat sheet, with why. See \"What belongs on the list\" in CLAUDE.md. Not used by the site.",
+  "tools": [
+    {
+      "id": "mappin-pro",
+      "name": "Mappin",
+      "url": "https://mappin.pro",
+      "reason": "Styles a basemap for printed gift maps; you don't put your own data on it."
+    },
+    {
+      "id": "storerocket",
+      "name": "StoreRocket",
+      "url": "https://storerocket.io",
+      "reason": "Store locator only: one narrow job."
+    },
+    {
+      "id": "storepoint",
+      "name": "Storepoint",
+      "url": "https://storepoint.co",
+      "reason": "Store locator only: one narrow job."
+    },
+    {
+      "id": "mapsemble",
+      "name": "Mapsemble",
+      "url": "https://mapsemble.com",
+      "reason": "Booking maps wired into campsite and rental booking systems: one narrow job."
+    },
+    {
+      "id": "vibemap",
+      "name": "Vibemap",
+      "url": "https://vibemap.com",
+      "reason": "An events and listings platform; the map isn't the product."
+    },
+    {
+      "id": "clockwork-micro",
+      "name": "Clockwork Micro",
+      "url": "https://www.clockworkmicro.com",
+      "reason": "Built for developers (low-code endpoints), not a no-code GUI."
+    },
+    {
+      "id": "augmap",
+      "name": "Augmap",
+      "url": "https://augmap.ai",
+      "reason": "Works inside an AI assistant rather than a GUI, and only for relocation and college searches."
+    },
+    {
+      "id": "geomaps",
+      "name": "GeoMaps",
+      "url": "https://geomaps.co",
+      "reason": "CRM territories and route planning for sales teams: one narrow job, and the output is a plan, not a map to share."
+    },
+    {
+      "id": "ez-map",
+      "name": "EZ Map",
+      "url": "https://ezmap.co",
+      "reason": "Generates Google Maps embed code for a place; you don't put your own data on the map."
+    },
+    {
+      "id": "embeddablemap",
+      "name": "EmbeddableMap",
+      "url": "https://embeddablemap.com",
+      "reason": "Generates Google Maps embed code for a place; you don't put your own data on the map."
+    },
+    {
+      "id": "mapshelf",
+      "name": "Mapshelf",
+      "url": "https://mapshelf.io",
+      "reason": "Not self-service: the app is a private beta, and you email them to be invited (checked December 2026)."
+    },
+    {
+      "id": "mapdraw",
+      "name": "MapDraw",
+      "url": "https://www.mapdraw.net",
+      "reason": "A GPX/KML/GeoJSON editor with routing: the output is a data file more than a map to share."
+    },
+    {
+      "id": "pampam",
+      "name": "PamPam",
+      "url": "https://www.pampam.city",
+      "reason": "Lists of favorite places; the map is a means to the list, with little control over how it looks."
+    },
+    {
+      "id": "maptive",
+      "name": "Maptive",
+      "url": "https://www.maptive.com",
+      "reason": "Sold for sales territories and route planning, like GeoMaps: one narrow job."
+    },
+    {
+      "id": "factmaps",
+      "name": "factmaps",
+      "url": "https://www.factmaps.io",
+      "reason": "Doesn't work: making a map failed when tried (December 2026)."
+    },
+    {
+      "id": "one-map-pins",
+      "name": "One-Map Pins",
+      "url": "https://onemappins.com",
+      "reason": "Mainly a directory of ready-made sightseeing maps to browse (in Japanese); making your own is a side feature."
+    },
+    {
+      "id": "batchgeo",
+      "name": "BatchGeo",
+      "url": "https://batchgeo.com",
+      "reason": "A spreadsheet-to-map tool: built around turning rows of addresses into pins rather than making a map from scratch."
+    },
+    {
+      "id": "zeemaps",
+      "name": "ZeeMaps",
+      "url": "https://www.zeemaps.com",
+      "reason": "A spreadsheet-to-map tool: built around turning rows of addresses into pins rather than making a map from scratch."
+    },
+    {
+      "id": "easymapmaker",
+      "name": "EasyMapMaker",
+      "url": "https://www.easymapmaker.com",
+      "reason": "A spreadsheet-to-map tool: built around turning rows of addresses into pins rather than making a map from scratch."
+    },
+    {
+      "id": "no-code-map-app",
+      "name": "No Code Map App",
+      "url": "https://www.nocodemapapp.com",
+      "reason": "A spreadsheet-to-map tool: built around turning rows of addresses into pins rather than making a map from scratch."
+    },
+    {
+      "id": "ultimaps",
+      "name": "Ultimaps",
+      "url": "https://ultimaps.com",
+      "reason": "A spreadsheet-to-map tool: built around turning rows of addresses into pins rather than making a map from scratch."
+    },
+    {
+      "id": "mapize",
+      "name": "Mapize",
+      "url": "https://mapize.com",
+      "reason": "Won't create a map without importing a spreadsheet or CSV first: a spreadsheet-to-map tool, not a map maker."
+    },
+    {
+      "id": "create-mappins",
+      "name": "Create Mappins",
+      "url": "https://createmappins.com",
+      "reason": "A spreadsheet-to-map tool: built around turning rows of addresses into pins rather than making a map from scratch."
+    },
+    {
+      "id": "mapcustomizer",
+      "name": "MapCustomizer",
+      "url": "https://www.mapcustomizer.com",
+      "reason": "A spreadsheet-to-map tool: built around turning rows of addresses into pins rather than making a map from scratch."
+    }
+  ]
+}

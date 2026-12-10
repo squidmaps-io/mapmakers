@@ -1,0 +1,348 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { CATEGORIES, CHECKED, FREE_BADGES, RENDERERS, VIEW_LABELS, hostOf, monogram, publishedTools, toolsIn } from '../data/tools';
+import { DESCRIPTION } from '../lib/markdown';
+import { homeJsonLd } from '../lib/structured-data';
+import { SQUIDMAPS_TOOLS_URL, SQUIDMAPS_URL, withBase } from '../lib/site';
+import { existsSync } from 'node:fs';
+
+// Site icons fetched by `npm run logos`; cards without one show a monogram.
+const logoFor = (id: string) => (existsSync(`${process.cwd()}/public/logos/${id}.png`) ? withBase(`logos/${id}.png`) : null);
+
+const total = publishedTools().length;
+const sections = CATEGORIES.filter((c) => toolsIn(c.id).length);
+// Server order is by category (for no-JS readers); the inline script below shuffles it on load.
+const tools = sections.flatMap((c) => toolsIn(c.id).map((t) => ({ t, c })));
+const countRenderer = (r: string) => publishedTools().filter((t) => t.renderer?.includes(r as never)).length;
+const countFree = (...kinds: string[]) => publishedTools().filter((t) => kinds.includes(t.free ?? '')).length;
+const costFilters = [
+  { id: 'any', label: 'Any price', n: total },
+  { id: 'plan', label: 'Free plan', n: countFree('free', 'freemium'), hint: 'Free to keep using' },
+  { id: 'trial', label: 'Free trial', n: countFree('trial'), hint: 'Paid, after a trial' },
+];
+// Card-front badge styles: solid for free to keep, outlined for trial-only, muted for paid-only.
+const badgeClass = {
+  free: 'bg-white text-zinc-900',
+  freemium: 'bg-white/90 text-zinc-900',
+  trial: 'border border-white/80 text-white',
+  none: 'bg-black/25 text-white/90',
+} as const;
+
+// A few of squidmaps' free single-purpose tools, shown below the grid.
+const quickTools = [
+  ['Pin map', 'pin-map'],
+  ['Route map', 'route-map'],
+  ['Trip planner', 'trip-planner'],
+  ['Sales territory map', 'sales-territory-map'],
+  ['Radius map', 'radius-map'],
+  ['Polygon map', 'polygon-map'],
+].map(([label, slug]) => ({ label, href: `https://squidmaps.io/tools/${slug}?utm_source=mapbuilder-cheatsheet` }));
+---
+
+<Layout
+  title="Map Builder Cheat Sheet: every web map maker, compared on one page"
+  description={DESCRIPTION}
+  path="/"
+  markdownPath="/index.md"
+  jsonLd={homeJsonLd(DESCRIPTION)}
+>
+  <section class="mx-auto max-w-7xl px-4 pt-10 pb-6 sm:px-6 sm:pt-14" aria-labelledby="page-title">
+    <p class="font-display text-sm font-bold tracking-widest text-ink-500 uppercase dark:text-ink-300">Cheat sheet · Updated {CHECKED.label}</p>
+    <h1 id="page-title" class="mt-2 max-w-3xl font-display text-4xl font-bold tracking-tight text-balance sm:text-6xl">
+      Every web map maker, on one page
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
+      {total} tools for making maps in the browser, from no-code map makers to browser GIS, newsroom tools and AI. Hover or tap a card to turn it over for
+      what it's for, whether it has a free plan or just a free trial, and what it costs.
+    </p>
+  </section>
+
+  <!-- Filters -->
+  <div class="sticky top-[57px] z-20 border-y border-zinc-200/70 bg-[#f5f7f6]/90 backdrop-blur-md dark:border-zinc-800/70 dark:bg-zinc-950/90">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-3 sm:px-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="relative min-w-0 flex-1 sm:max-w-xs">
+          <span class="sr-only">Search tools</span>
+          <svg viewBox="0 0 24 24" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input
+            id="q"
+            type="search"
+            placeholder="Search: embed, CSV, GeoJSON…"
+            autocomplete="off"
+            class="w-full rounded-full border border-zinc-300 bg-white py-2 pr-3 pl-9 text-sm placeholder:text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900"
+          />
+        </label>
+        <fieldset class="inline-flex rounded-full border border-zinc-300 bg-white p-0.5 text-sm dark:border-zinc-700 dark:bg-zinc-900">
+          <legend class="sr-only">Price</legend>
+          {
+            costFilters.map((f, i) => (
+              <label
+                title={f.hint}
+                class="cursor-pointer rounded-full px-3 py-1.5 font-semibold whitespace-nowrap text-zinc-700 select-none has-[:checked]:bg-ink-500 has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink-500 dark:text-zinc-300"
+              >
+                <input type="radio" name="cost" value={f.id} checked={i === 0} class="sr-only" />
+                {f.label} {f.id !== 'any' && <span class="font-normal opacity-75">({f.n})</span>}
+              </label>
+            ))
+          }
+        </fieldset>
+        <label class="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white py-1 pr-1 pl-3 text-sm dark:border-zinc-700 dark:bg-zinc-900">
+          <span class="font-semibold text-zinc-600 dark:text-zinc-400">Built on</span>
+          <select id="renderer" class="rounded-full bg-transparent py-1 pr-1 font-semibold">
+            <option value="">Any map library</option>
+            {RENDERERS.map((r) => <option value={r}>{r} ({countRenderer(r)})</option>)}
+          </select>
+        </label>
+        <p id="count" class="ml-auto text-sm text-zinc-600 dark:text-zinc-400" aria-live="polite">{total} tools</p>
+      </div>
+      <div class="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by category">
+        <button type="button" data-cat="all" aria-pressed="true" class="chip">All</button>
+        {
+          sections.map((c) => (
+            <button type="button" data-cat={c.id} aria-pressed="false" class="chip" style={`--c:${c.color}`}>
+              <span class="size-2.5 shrink-0 rounded-full bg-(--c)" aria-hidden="true" />
+              {c.name}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+    <h2 class="sr-only">All tools</h2>
+    <ul id="grid" class="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2.5 sm:gap-3">
+      {
+        tools.map(({ t, c }) => (
+          <li
+            class="card h-[17rem]"
+            data-tool={t.id}
+            data-cat={c.id}
+            data-free={t.free ?? 'unknown'}
+            data-renderer={(t.renderer ?? []).join('|')}
+            data-search={[t.name, hostOf(t.url), t.blurb, c.name, t.views ? VIEW_LABELS[t.views] : '', ...(t.renderer ?? []), ...(t.tags ?? [])].join(' ').toLowerCase()}
+          >
+            <div class="card-inner">
+              {/* Front */}
+              <div
+                class:list={['card-face card-front flex flex-col p-3 text-white shadow-sm', t.ours && 'ring-4 ring-amber-300 ring-offset-2 ring-offset-[#f5f7f6] dark:ring-offset-zinc-950']}
+                style={`background-color:${c.color}`}
+              >
+                <div class="flex items-start justify-between gap-1.5">
+                  <span class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/5" aria-hidden="true">
+                    {t.ours ? (
+                      <img src={withBase('brand/squidmaps-mascot.png')} alt="" width="22" height="26" class="h-[26px] w-auto" />
+                    ) : logoFor(t.id) ? (
+                      <img src={logoFor(t.id)} alt="" width="24" height="24" loading="lazy" class="size-6 object-contain" />
+                    ) : (
+                      <span class="font-display text-base font-black tracking-tight" style={`color:${c.color}`}>{monogram(t.name)}</span>
+                    )}
+                  </span>
+                  <div class="flex flex-col items-end gap-1">
+                    {t.ours && <span class="rounded-full bg-amber-300 px-1.5 py-0.5 text-[10px] leading-none font-bold text-amber-950">Made by us</span>}
+                    {t.free && <span class:list={['rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold whitespace-nowrap', badgeClass[t.free]]}>{FREE_BADGES[t.free]}</span>}
+                  </div>
+                </div>
+                <h3 class="mt-auto font-display text-lg leading-tight font-extrabold tracking-tight text-balance">{t.name}</h3>
+                <p class="mt-0.5 truncate text-[11px] font-semibold text-white/80">{c.name}</p>
+              </div>
+
+              {/* Back */}
+              <div
+                class="card-face card-back flex flex-col overflow-hidden border border-zinc-200 bg-white p-3 text-xs shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+                style={`border-top:5px solid ${c.color}`}
+              >
+                <p class="font-display text-sm leading-tight font-extrabold" aria-hidden="true">{t.name}</p>
+                <p class="mt-1 line-clamp-4 shrink-0 leading-snug text-zinc-700 dark:text-zinc-300">{t.blurb}</p>
+                <p class="mt-1.5 leading-snug text-zinc-800 dark:text-zinc-200">
+                  <span class="sr-only">Free tier: </span>
+                  {t.free ? (
+                    <>
+                      <strong class="font-bold">{FREE_BADGES[t.free]}</strong>
+                      {t.freeNote && <span class="text-zinc-600 dark:text-zinc-400"> · {t.freeNote}</span>}
+                    </>
+                  ) : (
+                    <span class="text-zinc-500">Free tier not listed</span>
+                  )}
+                  {t.paid && (
+                    <>
+                      <br />
+                      <span class="text-zinc-600 dark:text-zinc-400">Paid: {t.paid}</span>
+                    </>
+                  )}
+                  {t.renderer && (
+                    <>
+                      <br />
+                      <span class="text-zinc-600 dark:text-zinc-400">Built on <strong class="font-semibold text-zinc-800 dark:text-zinc-200">{t.renderer.join(' or ')}</strong></span>
+                    </>
+                  )}
+                </p>
+                {(t.views || t.tags?.length) && (
+                  <ul class="mt-1.5 flex flex-wrap gap-1" aria-label="Features">
+                    {t.views && (
+                      <li
+                        class:list={[
+                          'rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold',
+                          t.views === 'unlimited' ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100' : 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-100',
+                        ]}
+                      >
+                        {VIEW_LABELS[t.views]}
+                      </li>
+                    )}
+                    {(t.tags ?? []).slice(0, t.views ? 1 : 2).map((tag) => (
+                      <li class="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] leading-none font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{tag}</li>
+                    ))}
+                  </ul>
+                )}
+                <a
+                  href={t.url}
+                  target="_blank"
+                  rel={t.ours ? 'noopener' : 'noopener external'}
+                  class="mt-auto inline-flex items-center gap-1 self-start pt-1.5 font-bold hover:underline dark:text-white!"
+                  style={`color:${c.color}`}
+                >
+                  {t.ours ? 'Try squidmaps' : hostOf(t.url)}
+                  <span aria-hidden="true">↗</span>
+                  <span class="sr-only">(opens in a new tab)</span>
+                </a>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <script is:inline>
+      // Shuffle the cards on every load, before first paint, so no tool always comes first.
+      (function () {
+        var grid = document.getElementById('grid');
+        var items = Array.prototype.slice.call(grid.children);
+        for (var i = items.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = items[i]; items[i] = items[j]; items[j] = tmp;
+        }
+        items.forEach(function (el) { grid.appendChild(el); });
+      })();
+    </script>
+
+    <div id="empty" hidden class="py-16 text-center">
+      <p class="font-display text-xl font-extrabold">No tools match that.</p>
+      <p class="mt-1 text-zinc-600 dark:text-zinc-400">
+        Try another search, or <button type="button" id="reset" class="font-semibold text-ink-600 underline underline-offset-2 dark:text-ink-300">clear the filters</button>.
+      </p>
+    </div>
+
+    <aside class="mt-12 flex flex-col gap-4 rounded-2xl bg-ink-50 p-5 sm:flex-row sm:items-center sm:p-6 dark:bg-ink-700/25" aria-label="squidmaps free tools">
+      <div class="sm:max-w-sm">
+        <p class="font-display text-lg font-extrabold">Need one particular kind of map?</p>
+        <p class="mt-0.5 text-sm text-zinc-700 dark:text-zinc-300">squidmaps has free single-purpose map tools. No account needed to start.</p>
+      </div>
+      <ul class="flex flex-wrap gap-2 sm:ml-auto">
+        {
+          quickTools.map((q) => (
+            <li>
+              <a href={q.href} class="inline-block rounded-full border border-ink-300 bg-white px-3 py-1.5 text-sm font-semibold text-ink-700 hover:border-ink-500 dark:border-ink-600 dark:bg-zinc-900 dark:text-ink-100">
+                {q.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={SQUIDMAPS_TOOLS_URL} class="inline-block rounded-full bg-ink-500 px-3 py-1.5 text-sm font-bold text-white hover:bg-ink-600">All tools →</a>
+        </li>
+      </ul>
+    </aside>
+
+    <p class="mt-8 text-sm text-zinc-500">
+      Prices are each tool's lowest paid plan as listed on its site in {CHECKED.label}; several are cheaper billed yearly. Check before you buy. Looking for
+      the map maker that publishes this list? <a href={SQUIDMAPS_URL} class="font-semibold text-ink-600 underline underline-offset-2 dark:text-ink-300">That's squidmaps</a>.
+    </p>
+  </div>
+</Layout>
+
+<style>
+  .chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-zinc-300);
+    background: white;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-zinc-700);
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--color-zinc-400); }
+  .chip[aria-pressed='true'] {
+    border-color: var(--c, var(--color-ink-500));
+    background: var(--c, var(--color-ink-500));
+    color: white;
+  }
+  .chip[aria-pressed='true'] span { background: white; }
+  @media (prefers-color-scheme: dark) {
+    .chip { background: var(--color-zinc-900); border-color: var(--color-zinc-700); color: var(--color-zinc-300); }
+  }
+</style>
+
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const costInputs = [...document.querySelectorAll<HTMLInputElement>('input[name=cost]')];
+  const cost = () => costInputs.find((i) => i.checked)!.value;
+  // Which data-free values each price filter keeps.
+  const COST: Record<string, string[] | null> = { any: null, plan: ['free', 'freemium'], trial: ['trial'] };
+  const renderer = document.getElementById('renderer') as HTMLSelectElement;
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-cat].chip')];
+  const cards = [...document.querySelectorAll<HTMLElement>('li.card')];
+  let cat = 'all';
+
+  function apply() {
+    const terms = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const card of cards) {
+      const ok =
+        (cat === 'all' || card.dataset.cat === cat) &&
+        (!COST[cost()] || COST[cost()]!.includes(card.dataset.free!)) &&
+        (!renderer.value || card.dataset.renderer!.split('|').includes(renderer.value)) &&
+        terms.every((t) => card.dataset.search!.includes(t));
+      card.hidden = !ok;
+      if (ok) shown++;
+    }
+    const filtering = terms.length > 0 || cost() !== 'any' || !!renderer.value || cat !== 'all';
+    empty.hidden = shown > 0;
+    count.textContent = filtering ? `${shown} of ${cards.length} tools` : `${cards.length} tools`;
+  }
+
+  q.addEventListener('input', apply);
+  for (const i of costInputs) i.addEventListener('change', apply);
+  renderer.addEventListener('change', apply);
+  for (const chip of chips)
+    chip.addEventListener('click', () => {
+      cat = chip.dataset.cat!;
+      for (const c of chips) c.setAttribute('aria-pressed', String(c === chip));
+      apply();
+    });
+  document.getElementById('reset')!.addEventListener('click', () => {
+    q.value = '';
+    costInputs[0].checked = true;
+    renderer.value = '';
+    chips[0].click();
+  });
+
+  // Touch screens have no hover: a tap turns a card over, and tapping another card turns the first one back.
+  if (!matchMedia('(hover: hover)').matches) {
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('a')) return;
+      const card = target.closest<HTMLElement>('li.card');
+      for (const c of cards) if (c !== card) c.removeAttribute('data-flipped');
+      card?.toggleAttribute('data-flipped');
+    });
+  }
+</script>
