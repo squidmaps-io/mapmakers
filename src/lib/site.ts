@@ -1,6 +1,6 @@
 export const SITE_NAME = 'Map Builder Cheat Sheet';
 export const SITE_TAGLINE = 'Every web map maker, on one page';
-export const REPO_URL = 'https://github.com/squidmaps-io/map-builder-cheatsheet';
+export const REPO_URL = 'https://github.com/squidmaps-io/mapmakers';
 export const CONTACT_EMAIL = 'support@squidmaps.io';
 export const CONTACT_URL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Map Builder Cheat Sheet')}`;
 export const SQUIDMAPS_HOME = 'https://squidmaps.io/';

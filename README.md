@@ -1,6 +1,6 @@
 # Map Builder Cheat Sheet
 
-A one-page cheat sheet of web tools for making maps, at **https://mapbuildercheatsheet.squidmaps.io**. Each tool is a colored card grouped by category. Hover, focus or tap a card to flip it for what the tool is for, its free plan and its lowest price. Presented by [squidmaps](https://squidmaps.io), which is on the list too and says so.
+A one-page cheat sheet of web tools for making maps, at **https://mapmakers.squidmaps.io**. Each tool is a colored card grouped by category. Hover, focus or tap a card to flip it for what the tool is for, its free plan and its lowest price. Presented by [squidmaps](https://squidmaps.io), which is on the list too and says so.
 
 ## Editing the list
 
@@ -61,7 +61,7 @@ Built with Astro and Tailwind, with no client framework. The filter and the tap-
 
 `.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main`. This is the same setup as map-challenge-gallery:
 
-1. In the repo's Settings → Pages, set Source to "GitHub Actions" and the custom domain to `mapbuildercheatsheet.squidmaps.io`.
-2. Add a DNS `CNAME` record from `mapbuildercheatsheet.squidmaps.io` to `squidmaps-io.github.io`.
+1. In the repo's Settings → Pages, set Source to "GitHub Actions" and the custom domain to `mapmakers.squidmaps.io`.
+2. Add a DNS `CNAME` record from `mapmakers.squidmaps.io` to `squidmaps-io.github.io`.
 
 `public/CNAME` already holds the domain.

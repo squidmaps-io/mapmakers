@@ -1,6 +1,6 @@
 # Map Builder Cheat Sheet
 
-A neutral, one-page cheat sheet of web map makers at mapbuildercheatsheet.squidmaps.io, published by squidmaps (which is on the list too).
+A neutral, one-page cheat sheet of web map makers at mapmakers.squidmaps.io, published by squidmaps (which is on the list too).
 
 ## What belongs on the list
 
