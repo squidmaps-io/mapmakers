@@ -1,13 +1,33 @@
 /**
  * Schema.org JSON-LD. Everything here mirrors what's visible on the page.
  */
-import { CATEGORIES, publishedTools, toolsIn } from '../data/tools';
+import { CATEGORIES, CHECKED, JOB_CATEGORIES, categoryById, publishedTools, toolsIn, type Tool } from '../data/tools';
 import { CONTACT_EMAIL, LOCALE, SITE_NAME, SQUIDMAPS_HOME, absUrl } from './site';
 
 const ORG_ID = `${SQUIDMAPS_HOME}#organization`;
 
+/** One tool, with only facts shown on the page. A zero-price offer only for tools you can use free. */
+const app = (t: Tool & { url: string }) => ({
+  '@type': 'SoftwareApplication',
+  name: t.name,
+  url: t.url,
+  description: t.blurb,
+  applicationCategory: 'DesignApplication',
+  applicationSubCategory: categoryById(t.category).name,
+  operatingSystem: 'Web',
+  ...(t.tags?.length ? { featureList: t.tags.join(', ') } : {}),
+  ...(t.free === 'free' || t.free === 'freemium' ? { offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } } : {}),
+});
+
+const toolList = (anchor: string, name: string, tools: (Tool & { url: string })[]) => ({
+  '@type': 'ItemList',
+  '@id': `${absUrl('/')}${anchor}`,
+  name,
+  numberOfItems: tools.length,
+  itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, item: app(t) })),
+});
+
 export function homeJsonLd(description: string) {
-  const tools = publishedTools();
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -37,24 +57,11 @@ export function homeJsonLd(description: string) {
         inLanguage: LOCALE,
         isPartOf: { '@id': `${absUrl('/')}#website` },
         publisher: { '@id': ORG_ID },
-        mainEntity: {
-          '@type': 'ItemList',
-          name: 'Web map-making tools',
-          numberOfItems: tools.length,
-          itemListElement: CATEGORIES.flatMap((c) => toolsIn(c.id))
-            .map((t, i) => ({
-              '@type': 'ListItem',
-              position: i + 1,
-              item: {
-                '@type': 'SoftwareApplication',
-                name: t.name,
-                url: t.url,
-                description: t.blurb,
-                applicationCategory: 'DesignApplication',
-                operatingSystem: 'Web',
-              },
-            })),
-        },
+        dateModified: CHECKED.iso,
+        mainEntity: [
+          toolList('#general-purpose', 'General-purpose web map makers', CATEGORIES.flatMap((c) => toolsIn(c.id))),
+          toolList('#specialized', 'Specialized map tools', JOB_CATEGORIES.flatMap((c) => toolsIn(c.id))),
+        ],
       },
     ],
   };

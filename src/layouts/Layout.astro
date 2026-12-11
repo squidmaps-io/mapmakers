@@ -22,6 +22,8 @@ const ogImage = absUrl('/og.png');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="author" content="squidmaps" />
     <link rel="canonical" href={canonical} />
     {markdownPath && <link rel="alternate" type="text/markdown" href={absUrl(markdownPath)} title="Markdown version of this page" />}
     <link rel="sitemap" type="application/xml" href={absUrl('/sitemap.xml')} />
@@ -33,12 +35,16 @@ const ogImage = absUrl('/og.png');
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:alt" content={SITE_NAME} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE_NAME}: a grid of map-maker logos`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
+    <link rel="icon" href={withBase('favicon.ico')} sizes="48x48" />
     <link rel="icon" href={withBase('brand/squidmaps-favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={withBase('favicon-192.png')} type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />

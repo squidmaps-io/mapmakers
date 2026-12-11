@@ -7,6 +7,7 @@ export const GET: APIRoute = () =>
       `# ${SITE_NAME}`,
       `# A Markdown version of the page is at ${absUrl('/index.md')}`,
       `# A guide for LLM clients is at ${absUrl('/llms.txt')}`,
+      `# A Markdown site map is at ${absUrl('/sitemap.md')}`,
       'User-agent: *',
       'Allow: /',
       '',
