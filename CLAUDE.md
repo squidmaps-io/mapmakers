@@ -4,6 +4,8 @@ A neutral, one-page cheat sheet of web map makers at mapbuildercheatsheet.squidm
 
 ## What belongs on the list
 
+### Main grid
+
 **A tool belongs here if someone could reasonably use it instead of squidmaps: a general-purpose, no-code web app where you put your own data on a map, style it, and get a web map at a URL (to share or embed) or an exported image.**
 
 Every part has to hold:
@@ -15,7 +17,15 @@ Every part has to hold:
 - **Self-service.** Anyone can sign up and start making maps on their own, free or by paying online. Tools you can only get by contacting sales, booking a demo or requesting a quote are out.
 - **General-purpose.** It can make many kinds of maps. A tool aimed at one audience is fine if the maps themselves are general (Maps4News and Datawrapper for newsrooms, Proxi for downtowns). A tool built for one narrow job (store locators, booking maps, sales territories) is out.
 
-When a tool is left off, add it to `src/data/excluded.json` with a one-line reason, so the decision isn't revisited. If you're unsure, leave the tool off and say why.
+These are the **main grid**: the flip cards, which are squidmaps' competitive field. The site calls them general-purpose map makers.
+
+### Specialized tools
+
+Below the grid is a compact list of tools that make one kind of map well (store locators, spreadsheet-to-pins, sales territories, editors for map data like geojson.io, and so on). They're useful to someone with exactly that need, but they aren't general-purpose map makers. A tool goes on this list if it's **self-service, works in a web browser, puts your own data on a map, and does one specific job** that someone might search for. Their categories have `"tier": "list"` in `tools.json`.
+
+### Left off entirely
+
+Tools that don't work, aren't open for sign-up, or aren't really for making maps (event platforms, developer libraries, directories of ready-made maps, print-only basemap styling) don't appear at all. Add each one to `src/data/excluded.json` with a one-line reason, so the decision isn't revisited. If you're unsure, leave the tool off and say why.
 
 ## Writing entries
 

@@ -18,9 +18,18 @@ export interface Category {
   blurb: string;
   /** Card face color; white text must meet WCAG AA on it */
   color: string;
+  /**
+   * grid: general-purpose map makers that pass the test in CLAUDE.md, shown as flip cards.
+   * list: specialized tools that do one job, shown in the compact "Specialized tools" list below the grid.
+   */
+  tier: 'grid' | 'list';
 }
 
-export const CATEGORIES: Category[] = data.categories;
+const ALL_CATEGORIES = data.categories as Category[];
+/** Main-grid categories. */
+export const CATEGORIES = ALL_CATEGORIES.filter((c) => c.tier === 'grid');
+/** Specialized categories, for the list below the grid. */
+export const JOB_CATEGORIES = ALL_CATEGORIES.filter((c) => c.tier === 'list');
 
 /**
  * How you can use a tool without paying:
@@ -90,12 +99,20 @@ export const CHECKED: { iso: string; label: string } = data.checked;
 
 export const TOOLS = data.tools as Tool[];
 
-/** Tools with a confirmed website, in page order. */
-export const publishedTools = () => TOOLS.filter((t): t is Tool & { url: string } => t.url !== null);
+type Published = Tool & { url: string };
+const isPublished = (t: Tool): t is Published => t.url !== null;
+const gridIds = new Set(CATEGORIES.map((c) => c.id));
 
-export const toolsIn = (category: CategoryId) => publishedTools().filter((t) => t.category === category);
+/** Main-grid tools with a confirmed website, in page order. */
+export const publishedTools = () => TOOLS.filter(isPublished).filter((t) => gridIds.has(t.category));
 
-export const categoryById = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)!;
+/** Published tools in one category (grid or list). */
+export const toolsIn = (category: CategoryId) => TOOLS.filter(isPublished).filter((t) => t.category === category);
+
+/** Published specialized tools. */
+export const jobTools = () => TOOLS.filter(isPublished).filter((t) => !gridIds.has(t.category));
+
+export const categoryById = (id: CategoryId) => ALL_CATEGORIES.find((c) => c.id === id)!;
 
 /** Two-letter monogram for a card face, e.g. "Google My Maps" → "GM", "uMap" → "uM". */
 export const monogram = (name: string) => {

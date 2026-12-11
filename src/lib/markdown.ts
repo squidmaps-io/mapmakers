@@ -1,14 +1,14 @@
 /**
  * The Markdown version of the page (/index.md) and /llms.txt, built from the same data as the HTML.
  */
-import { CATEGORIES, CHECKED, FREE_LABELS, VIEW_LABELS, publishedTools, toolsIn, type Tool } from '../data/tools';
+import { CATEGORIES, CHECKED, FREE_LABELS, JOB_CATEGORIES, VIEW_LABELS, jobTools, publishedTools, toolsIn, type Tool } from '../data/tools';
 import { CONTACT_EMAIL, LOCALE, REPO_URL, SITE_NAME, SITE_TAGLINE, SQUIDMAPS_URL, absUrl } from './site';
 
 const cell = (s: string) => s.replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
 
 const freeText = (t: Tool) => (t.free ? `${FREE_LABELS[t.free]}${t.freeNote ? ` (${t.freeNote})` : ''}` : 'Not listed; see site');
 
-export const DESCRIPTION = `A neutral cheat sheet of ${publishedTools().length} web tools for making maps: interactive map makers, browser GIS, newsroom tools, AI map makers and more, with free plans and starting prices.`;
+export const DESCRIPTION = `A neutral cheat sheet of ${publishedTools().length} general-purpose, no-code web map makers, from design-first map makers to map app builders and newsroom tools, with free plans and starting prices, plus ${jobTools().length} specialized tools, like store locators and spreadsheet-to-pins.`;
 
 export function homeMarkdown(): string {
   const lines = [
@@ -29,6 +29,19 @@ export function homeMarkdown(): string {
     lines.push(`## ${c.name}`, '', c.blurb, '', '| Tool | What it\'s for | Free tier | Paid from | Map library | Features |', '| --- | --- | --- | --- | --- | --- |');
     for (const t of tools)
       lines.push(`| [${cell(t.name)}](${t.url}) | ${cell(t.blurb)} | ${cell(freeText(t))} | ${cell(t.paid ?? '—')} | ${cell(t.renderer?.join(' or ') ?? 'Unknown')} | ${cell([t.views ? VIEW_LABELS[t.views] : null, ...(t.tags ?? [])].filter(Boolean).join(', '))} |`);
+    lines.push('');
+  }
+  lines.push(
+    '## Specialized tools',
+    '',
+    'Each of these does one specific job well, like a store locator or editing map data, but they aren\'t general-purpose map makers.',
+    '',
+  );
+  for (const c of JOB_CATEGORIES) {
+    const tools = toolsIn(c.id);
+    if (!tools.length) continue;
+    lines.push(`### ${c.name}`, '', c.blurb, '');
+    for (const t of tools) lines.push(`- [${cell(t.name)}](${t.url}): ${cell(t.blurb)} Free tier: ${cell(freeText(t))}.${t.paid ? ` Paid from: ${cell(t.paid)}.` : ''}`);
     lines.push('');
   }
   lines.push(

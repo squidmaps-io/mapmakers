@@ -5,8 +5,11 @@ import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
 
 const data = JSON.parse(await readFile(new URL('../src/data/tools.json', import.meta.url), 'utf8'));
 let entries = data.tools.filter((t) => t.url);
+// Icons fixed by hand (Google's service squashed them). Skipped unless named on the command line.
+const HAND_FIXED = new Set(['cartografo']);
 // Optional tool ids: only fetch those.
 if (process.argv.length > 2) entries = entries.filter((t) => process.argv.slice(2).includes(t.id));
+else entries = entries.filter((t) => !HAND_FIXED.has(t.id));
 await mkdir(new URL('../public/logos/', import.meta.url), { recursive: true });
 
 for (const { id, url } of entries) {

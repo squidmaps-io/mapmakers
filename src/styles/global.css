@@ -42,6 +42,8 @@
 }
 .card-back { transform: rotateY(180deg); }
 .card-back > * { flex-shrink: 0; }
+.card-front { overflow: hidden; }
+.card-front > * { flex-shrink: 0; }
 @media (hover: hover) {
   .card:hover .card-inner { transform: rotateY(180deg); }
 }

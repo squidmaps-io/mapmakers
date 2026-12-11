@@ -30,6 +30,7 @@ function validate(data) {
     catIds.add(c.id);
     if (!c.name?.trim()) errors.push(`Category "${c.id}" has no name`);
     if (!/^#[0-9a-f]{6}$/i.test(c.color ?? '')) errors.push(`Category "${c.id}" color must be a hex color like #1e7a6c`);
+    if (!['grid', 'list'].includes(c.tier)) errors.push(`Category "${c.id}" must be shown in the grid or the specialized list`);
   }
   const ids = new Set();
   for (const t of data.tools) {
@@ -59,7 +60,7 @@ function validate(data) {
 function normalize(data) {
   return {
     checked: { iso: data.checked.iso.trim(), label: data.checked.label.trim() },
-    categories: data.categories.map(({ id, name, blurb, color }) => ({ id, name: name.trim(), blurb: (blurb ?? '').trim(), color: color.toLowerCase() })),
+    categories: data.categories.map(({ id, name, blurb, color, tier }) => ({ id, name: name.trim(), blurb: (blurb ?? '').trim(), color: color.toLowerCase(), tier })),
     tools: data.tools.map((t) => {
       const out = {};
       for (const k of TOOL_KEYS) {
