@@ -792,6 +792,21 @@
       ]
     },
     {
+      "id": "pebble",
+      "name": "Pebble",
+      "url": "https://www.pebblemaps.com",
+      "category": "places",
+      "blurb": "Collect spots into city guides, visit logs and trip plans, with ratings and dates, then share, collaborate or embed. In alpha.",
+      "free": "free",
+      "freeNote": "Up to 5,000 spots; no paid plan yet",
+      "tags": [
+        "Embed",
+        "Collaboration",
+        "CSV import"
+      ],
+      "views": "unlimited"
+    },
+    {
       "id": "arcgis-storymaps",
       "name": "ArcGIS StoryMaps",
       "url": "https://storymaps.arcgis.com",
