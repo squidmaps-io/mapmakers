@@ -47,6 +47,13 @@
       "tier": "list"
     },
     {
+      "id": "service",
+      "name": "Service area maps",
+      "blurb": "Show the towns, counties or ZIP codes a business serves, on its website.",
+      "color": "#52525b",
+      "tier": "list"
+    },
+    {
       "id": "places",
       "name": "Lists of places",
       "blurb": "Collect favorite spots and share them as a list.",
@@ -772,6 +779,21 @@
       ],
       "renderer": [
         "Mapbox"
+      ]
+    },
+    {
+      "id": "hitherway",
+      "name": "Hitherway",
+      "url": "https://hitherway.com",
+      "category": "service",
+      "blurb": "Pick the towns, counties or ZIP codes a business serves, or a distance from its address, and get a map on real boundaries to embed or export as an image.",
+      "free": "freemium",
+      "freeNote": "One saved project; no account needed",
+      "paid": "$49 one-time",
+      "tags": [
+        "Embed",
+        "Image export",
+        "No account"
       ]
     },
     {
