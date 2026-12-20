@@ -47,6 +47,13 @@
       "tier": "list"
     },
     {
+      "id": "service",
+      "name": "Service area maps",
+      "blurb": "Show the towns, counties or ZIP codes a business serves, on its website.",
+      "color": "#52525b",
+      "tier": "list"
+    },
+    {
       "id": "places",
       "name": "Lists of places",
       "blurb": "Collect favorite spots and share them as a list.",
@@ -775,6 +782,21 @@
       ]
     },
     {
+      "id": "hitherway",
+      "name": "Hitherway",
+      "url": "https://hitherway.com",
+      "category": "service",
+      "blurb": "Pick the towns, counties or ZIP codes a business serves, or a distance from its address, and get a map on real boundaries to embed or export as an image.",
+      "free": "freemium",
+      "freeNote": "One saved project; no account needed",
+      "paid": "$49 one-time",
+      "tags": [
+        "Embed",
+        "Image export",
+        "No account"
+      ]
+    },
+    {
       "id": "pampam",
       "name": "PamPam",
       "url": "https://www.pampam.city",
@@ -790,6 +812,21 @@
       "renderer": [
         "MapLibre"
       ]
+    },
+    {
+      "id": "pebble",
+      "name": "Pebble",
+      "url": "https://www.pebblemaps.com",
+      "category": "places",
+      "blurb": "Collect spots into city guides, visit logs and trip plans, with ratings and dates, then share, collaborate or embed. In alpha.",
+      "free": "free",
+      "freeNote": "Up to 5,000 spots; no paid plan yet",
+      "tags": [
+        "Embed",
+        "Collaboration",
+        "CSV import"
+      ],
+      "views": "unlimited"
     },
     {
       "id": "arcgis-storymaps",
