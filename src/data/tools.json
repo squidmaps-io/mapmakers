@@ -573,6 +573,24 @@
       ]
     },
     {
+      "id": "gismap-online",
+      "name": "GISMap Online",
+      "url": "https://gismap.online",
+      "category": "gis",
+      "blurb": "Open public map services or local files, style and analyze them in 2D or 3D, then share maps, dashboards and tours.",
+      "free": "free",
+      "freeNote": "No account; links and embeds need public web data",
+      "tags": [
+        "Open source",
+        "No account",
+        "GIS formats",
+        "Embed"
+      ],
+      "renderer": [
+        "MapLibre"
+      ]
+    },
+    {
       "id": "datawrapper",
       "name": "Datawrapper",
       "url": "https://www.datawrapper.de",
